@@ -1,0 +1,31 @@
+kind = "web"
+previewPath = "/"
+title = "FE Rewrite QA Validator"
+version = "1.0.0"
+id = "artifacts/qa-validator"
+router = "path"
+
+[[integratedSkills]]
+name = "react-vite"
+version = "1.0.0"
+
+[[services]]
+name = "web"
+paths = [ "/" ]
+localPort = 25165
+
+[services.development]
+run = "pnpm --filter @workspace/qa-validator run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/qa-validator", "run", "build" ]
+publicDir = "artifacts/qa-validator/dist/public"
+serve = "static"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "25165"
+BASE_PATH = "/"

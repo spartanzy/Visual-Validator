@@ -1,22 +1,29 @@
 openapi: 3.1.0
 info:
-  # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: FE Rewrite QA Validator API
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
-    description: Health operations
+  - name: environments
+  - name: credentials
+  - name: pageMappings
+  - name: journeys
+  - name: validationRuns
+  - name: validationResults
+  - name: generatedTestCases
+  - name: settings
+  - name: dashboard
+
 paths:
   /healthz:
     get:
       operationId: healthCheck
       tags: [health]
       summary: Health check
-      description: Returns server health status
       responses:
         "200":
           description: Healthy
@@ -24,13 +31,666 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  /environments:
+    get:
+      operationId: listEnvironments
+      tags: [environments]
+      summary: List all environments
+      responses:
+        "200":
+          description: List of environments
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Environment"
+    post:
+      operationId: createEnvironment
+      tags: [environments]
+      summary: Create environment
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/EnvironmentInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Environment"
+
+  /environments/{id}:
+    get:
+      operationId: getEnvironment
+      tags: [environments]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer } }
+      responses:
+        "200":
+          description: Environment
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Environment"
+        "404":
+          description: Not found
+    patch:
+      operationId: updateEnvironment
+      tags: [environments]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/EnvironmentUpdate"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Environment"
+    delete:
+      operationId: deleteEnvironment
+      tags: [environments]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer } }
+      responses:
+        "204":
+          description: Deleted
+
+  /credentials:
+    get:
+      operationId: listCredentials
+      tags: [credentials]
+      summary: List credentials (masked)
+      responses:
+        "200":
+          description: List
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Credential"
+    post:
+      operationId: createCredential
+      tags: [credentials]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CredentialInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Credential"
+
+  /credentials/{id}:
+    patch:
+      operationId: updateCredential
+      tags: [credentials]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CredentialUpdate"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Credential"
+    delete:
+      operationId: deleteCredential
+      tags: [credentials]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer } }
+      responses:
+        "204":
+          description: Deleted
+
+  /page-mappings:
+    get:
+      operationId: listPageMappings
+      tags: [pageMappings]
+      summary: List all page mappings
+      responses:
+        "200":
+          description: List
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/PageMapping"
+    post:
+      operationId: createPageMapping
+      tags: [pageMappings]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PageMappingInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PageMapping"
+
+  /page-mappings/{id}:
+    get:
+      operationId: getPageMapping
+      tags: [pageMappings]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer } }
+      responses:
+        "200":
+          description: Page mapping
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PageMapping"
+        "404":
+          description: Not found
+    patch:
+      operationId: updatePageMapping
+      tags: [pageMappings]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PageMappingUpdate"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PageMapping"
+    delete:
+      operationId: deletePageMapping
+      tags: [pageMappings]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer } }
+      responses:
+        "204":
+          description: Deleted
+
+  /journeys:
+    get:
+      operationId: listJourneys
+      tags: [journeys]
+      summary: List all journeys
+      responses:
+        "200":
+          description: List
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Journey"
+    post:
+      operationId: createJourney
+      tags: [journeys]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/JourneyInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Journey"
+
+  /journeys/{id}:
+    get:
+      operationId: getJourney
+      tags: [journeys]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer } }
+      responses:
+        "200":
+          description: Journey
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Journey"
+        "404":
+          description: Not found
+    patch:
+      operationId: updateJourney
+      tags: [journeys]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/JourneyUpdate"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Journey"
+    delete:
+      operationId: deleteJourney
+      tags: [journeys]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer } }
+      responses:
+        "204":
+          description: Deleted
+
+  /validation-runs:
+    get:
+      operationId: listValidationRuns
+      tags: [validationRuns]
+      summary: List all validation runs
+      responses:
+        "200":
+          description: List
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ValidationRun"
+    post:
+      operationId: createValidationRun
+      tags: [validationRuns]
+      summary: Create and trigger a validation run
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ValidationRunInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ValidationRun"
+
+  /validation-runs/{id}:
+    get:
+      operationId: getValidationRun
+      tags: [validationRuns]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer } }
+      responses:
+        "200":
+          description: Run
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ValidationRun"
+        "404":
+          description: Not found
+    delete:
+      operationId: deleteValidationRun
+      tags: [validationRuns]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer } }
+      responses:
+        "204":
+          description: Deleted
+
+  /validation-runs/{id}/results:
+    get:
+      operationId: listValidationResults
+      tags: [validationResults]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer } }
+      summary: Get results for a run
+      responses:
+        "200":
+          description: Results
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ValidationResult"
+
+  /generated-test-cases:
+    get:
+      operationId: listGeneratedTestCases
+      tags: [generatedTestCases]
+      summary: List generated test cases
+      responses:
+        "200":
+          description: List
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/GeneratedTestCase"
+    post:
+      operationId: createGeneratedTestCase
+      tags: [generatedTestCases]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/GeneratedTestCaseInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GeneratedTestCase"
+
+  /generated-test-cases/{id}:
+    delete:
+      operationId: deleteGeneratedTestCase
+      tags: [generatedTestCases]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer } }
+      responses:
+        "204":
+          description: Deleted
+
+  /settings:
+    get:
+      operationId: getSettings
+      tags: [settings]
+      summary: Get app settings
+      responses:
+        "200":
+          description: Settings
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Settings"
+    put:
+      operationId: updateSettings
+      tags: [settings]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SettingsInput"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Settings"
+
+  /dashboard/summary:
+    get:
+      operationId: getDashboardSummary
+      tags: [dashboard]
+      summary: Get dashboard summary stats
+      responses:
+        "200":
+          description: Summary
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DashboardSummary"
+
 components:
   schemas:
     HealthStatus:
       type: object
+      required: [status]
       properties:
-        status:
-          type: string
-      required:
-        - status
+        status: { type: string }
 
+    Environment:
+      type: object
+      required: [id, name, type, baseUrl, createdAt, updatedAt]
+      properties:
+        id: { type: integer }
+        name: { type: string }
+        type: { type: string, enum: [stage, qa] }
+        baseUrl: { type: string }
+        createdAt: { type: string }
+        updatedAt: { type: string }
+
+    EnvironmentInput:
+      type: object
+      required: [name, type, baseUrl]
+      properties:
+        name: { type: string }
+        type: { type: string, enum: [stage, qa] }
+        baseUrl: { type: string }
+
+    EnvironmentUpdate:
+      type: object
+      properties:
+        name: { type: string }
+        type: { type: string, enum: [stage, qa] }
+        baseUrl: { type: string }
+
+    Credential:
+      type: object
+      required: [id, environmentId, username, createdAt, updatedAt]
+      properties:
+        id: { type: integer }
+        environmentId: { type: integer }
+        username: { type: string }
+        passwordReferenceOnly: { type: ["string", "null"] }
+        createdAt: { type: string }
+        updatedAt: { type: string }
+
+    CredentialInput:
+      type: object
+      required: [environmentId, username]
+      properties:
+        environmentId: { type: integer }
+        username: { type: string }
+        passwordReferenceOnly: { type: string }
+
+    CredentialUpdate:
+      type: object
+      properties:
+        username: { type: string }
+        passwordReferenceOnly: { type: string }
+
+    PageMapping:
+      type: object
+      required: [id, moduleName, pageName, stagePath, qaPath]
+      properties:
+        id: { type: integer }
+        moduleName: { type: string }
+        pageName: { type: string }
+        stagePath: { type: string }
+        qaPath: { type: string }
+        viewport: { type: ["string", "null"] }
+        designScreenshotPath: { type: ["string", "null"] }
+        notes: { type: ["string", "null"] }
+
+    PageMappingInput:
+      type: object
+      required: [moduleName, pageName, stagePath, qaPath]
+      properties:
+        moduleName: { type: string }
+        pageName: { type: string }
+        stagePath: { type: string }
+        qaPath: { type: string }
+        viewport: { type: string }
+        notes: { type: string }
+
+    PageMappingUpdate:
+      type: object
+      properties:
+        moduleName: { type: string }
+        pageName: { type: string }
+        stagePath: { type: string }
+        qaPath: { type: string }
+        viewport: { type: string }
+        designScreenshotPath: { type: string }
+        notes: { type: string }
+
+    Journey:
+      type: object
+      required: [id, name, moduleName, description, isDestructive, createdAt, updatedAt]
+      properties:
+        id: { type: integer }
+        name: { type: string }
+        moduleName: { type: string }
+        description: { type: string }
+        stepsJson: { type: ["string", "null"] }
+        expectedResultsJson: { type: ["string", "null"] }
+        isDestructive: { type: integer }
+        createdAt: { type: string }
+        updatedAt: { type: string }
+
+    JourneyInput:
+      type: object
+      required: [name, moduleName, description]
+      properties:
+        name: { type: string }
+        moduleName: { type: string }
+        description: { type: string }
+        stepsJson: { type: string }
+        expectedResultsJson: { type: string }
+        isDestructive: { type: integer }
+
+    JourneyUpdate:
+      type: object
+      properties:
+        name: { type: string }
+        moduleName: { type: string }
+        description: { type: string }
+        stepsJson: { type: string }
+        expectedResultsJson: { type: string }
+        isDestructive: { type: integer }
+
+    ValidationRun:
+      type: object
+      required: [id, runName, status, startedAt]
+      properties:
+        id: { type: integer }
+        runName: { type: string }
+        status: { type: string, enum: [pending, running, completed, failed] }
+        startedAt: { type: string }
+        completedAt: { type: ["string", "null"] }
+        summaryJson: { type: ["string", "null"] }
+
+    ValidationRunInput:
+      type: object
+      required: [runName]
+      properties:
+        runName: { type: string }
+        pageMappingIds: { type: ["string", "null"] }
+        journeyIds: { type: ["string", "null"] }
+
+    ValidationResult:
+      type: object
+      required: [id, runId, checkType, status]
+      properties:
+        id: { type: integer }
+        runId: { type: integer }
+        pageMappingId: { type: ["integer", "null"] }
+        journeyId: { type: ["integer", "null"] }
+        checkType: { type: string, enum: [visual, functional, accessibility, console, api] }
+        status: { type: string, enum: [pass, fail, warning] }
+        detailsJson: { type: ["string", "null"] }
+        screenshotPathsJson: { type: ["string", "null"] }
+        diffImagePath: { type: ["string", "null"] }
+        suggestedDefectTitle: { type: ["string", "null"] }
+        suggestedDefectDescription: { type: ["string", "null"] }
+
+    GeneratedTestCase:
+      type: object
+      required: [id, title, type, priority, createdAt]
+      properties:
+        id: { type: integer }
+        sourceType: { type: ["string", "null"] }
+        sourceId: { type: ["integer", "null"] }
+        title: { type: string }
+        preconditions: { type: ["string", "null"] }
+        steps: { type: ["string", "null"] }
+        expectedResult: { type: ["string", "null"] }
+        priority: { type: string, enum: [low, medium, high, critical] }
+        type: { type: string, enum: [manual, gherkin, playwright] }
+        createdAt: { type: string }
+
+    GeneratedTestCaseInput:
+      type: object
+      required: [title, type, priority]
+      properties:
+        sourceType: { type: string }
+        sourceId: { type: integer }
+        title: { type: string }
+        preconditions: { type: string }
+        steps: { type: string }
+        expectedResult: { type: string }
+        priority: { type: string, enum: [low, medium, high, critical] }
+        type: { type: string, enum: [manual, gherkin, playwright] }
+
+    Settings:
+      type: object
+      required: [id]
+      properties:
+        id: { type: integer }
+        diffThresholdPercent: { type: number }
+        screenshotViewport: { type: string }
+        timeoutMs: { type: integer }
+        blockProductionUrls: { type: integer }
+        defaultReadOnly: { type: integer }
+        updatedAt: { type: string }
+
+    SettingsInput:
+      type: object
+      properties:
+        diffThresholdPercent: { type: number }
+        screenshotViewport: { type: string }
+        timeoutMs: { type: integer }
+        blockProductionUrls: { type: integer }
+        defaultReadOnly: { type: integer }
+
+    DashboardSummary:
+      type: object
+      required: [totalRuns, passRate, totalPageMappings, totalJourneys, recentRuns]
+      properties:
+        totalRuns: { type: integer }
+        passRate: { type: number }
+        totalPageMappings: { type: integer }
+        totalJourneys: { type: integer }
+        totalEnvironments: { type: integer }
+        totalTestCases: { type: integer }
+        recentRuns:
+          type: array
+          items:
+            $ref: "#/components/schemas/ValidationRun"
